@@ -137,14 +137,21 @@ export function Flows() {
         uSize: { value: FLOWS.map((f) => f.size) },
         uColor: { value: FLOWS.map((f) => new Color(f.color)) },
         uScale: { value: 1 },
+        uDpr: { value: 1 },
       },
       vertexShader: /* glsl */ `
         attribute vec4 info;
         uniform sampler2D uTable;
         uniform float uPhase[${ROWS}], uAlpha[${ROWS}], uSize[${ROWS}];
         uniform vec3 uColor[${ROWS}];
-        uniform float uScale;
+        uniform float uScale, uDpr;
         varying vec4 vColor;
+        varying vec4 vShape; // xy: half axis of the streak, z: radius, w: sprite size, all in pixels
+        vec3 place(vec4 q) {
+          if (info.z < 0.5) return q.xyz + position * q.w;
+          float r = info.z < 1.5 ? q.x * position.y : q.x + position.z * q.w;
+          return vec3(r * sin(position.x), q.y, r * cos(position.x));
+        }
         void main() {
           int row = int(info.x + 0.5);
           float t = fract(info.y + uPhase[row]);
@@ -153,24 +160,32 @@ export function Flows() {
           vec4 a = texelFetch(uTable, ivec2(i, row), 0);
           vec4 b = texelFetch(uTable, ivec2(min(i + 1, ${SAMPLES - 1}), row), 0);
           vec4 q = mix(a, b, s - float(i));
-          vec3 p = q.xyz + position * q.w;
-          if (info.z > 0.5) {
-            float r = info.z < 1.5 ? q.x * position.y : q.x + position.z * q.w;
-            p = vec3(r * sin(position.x), q.y, r * cos(position.x));
-          }
-          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          vec4 mv = modelViewMatrix * vec4(place(q), 1.0);
           gl_Position = projectionMatrix * mv;
           float alpha = uAlpha[row] * info.w * smoothstep(0.0, 0.04, t) * smoothstep(1.0, 0.95, t);
-          gl_PointSize = alpha < 0.004 ? 0.0 : uSize[row] * uScale * projectionMatrix[1][1] / -mv.z;
+          // Real size from afar, but never more than a few pixels, so close-ups stay sharp
+          float px = uSize[row] * uScale * projectionMatrix[1][1] / -mv.z;
+          float radius = clamp(px * 0.2, 0.75 * uDpr, 2.2 * uDpr);
+          vec4 ahead = projectionMatrix * modelViewMatrix * vec4(place(q + (b - a)), 1.0);
+          vec2 along = (ahead.xy / ahead.w - gl_Position.xy / gl_Position.w) * vec2(projectionMatrix[1][1] / projectionMatrix[0][0], -1.0);
+          float l = length(along);
+          vShape = vec4(l > 1e-6 ? along / l * radius * 1.6 : vec2(0.0), radius, radius * 5.2 + 2.0);
+          gl_PointSize = alpha < 0.004 ? 0.0 : vShape.w;
           if (alpha < 0.004) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
           vColor = vec4(uColor[row], alpha);
         }`,
       fragmentShader: /* glsl */ `
         varying vec4 vColor;
+        varying vec4 vShape;
         void main() {
-          float d = length(gl_PointCoord - 0.5) * 2.0;
-          float a = exp(-d * d * 4.5) * (1.0 - smoothstep(0.8, 1.0, d));
-          gl_FragColor = vec4(vColor.rgb * a * vColor.a * 1.3, 1.0);
+          // Signed distance to a capsule lying along the flow, with a one pixel wide edge
+          vec2 p = (gl_PointCoord - 0.5) * vShape.w;
+          float k = clamp(dot(p, vShape.xy) / max(dot(vShape.xy, vShape.xy), 1e-6), -1.0, 1.0);
+          float d = length(p - vShape.xy * k) - vShape.z;
+          float a = clamp(0.5 - d, 0.0, 1.0);
+          if (a <= 0.0) discard;
+          float core = 0.7 + 0.5 * clamp(-d / vShape.z, 0.0, 1.0);
+          gl_FragColor = vec4(vColor.rgb * a * vColor.a * core, 1.0);
         }`,
     })
     return { geometry, material, table }
@@ -192,13 +207,16 @@ export function Flows() {
     const u = material.uniforms
     const still = reducedMotion()
     u.uScale.value = (height * dpr) / 2
+    u.uDpr.value = dpr
     const rate = s.turbo ?? engine.flowSpeed
     FLOWS.forEach((f, i) => {
       if (!still) u.uPhase.value[i] = (u.uPhase.value[i] + dt * f.speed * (0.15 + 0.85 * rate) * Math.min(1, rate * 8)) % 1
       const relevant = s.selected !== null && f.parts.includes(s.selected)
       let target = f.alpha
       if (s.viewMode === 'xray') target *= s.selected === null || relevant ? 1 : 0.12
-      else if (!relevant && !(s.selected === null && f.revolved === 'channel')) target = 0
+      // In the full view the coolant is only a hint, otherwise it reads as noise on the copper
+      else if (s.selected === null && f.revolved === 'channel') target *= 0.35
+      else if (!relevant) target = 0
       const hot = f.hot ? s.burn : 1
       const key = u.uAlpha.value as number[]
       // Combustion level is applied after the fade so that ignition and cut-off stay in step with the plume

@@ -11,7 +11,7 @@ export interface FiringSample {
 }
 
 export const EVENTS: { t: number; label: string }[] = [
-  { t: -10, label: 'Předchlazení motoru kryogenními palivy' },
+  { t: -10, label: 'Předchlazení motoru kryogenními pohonnými látkami' },
   { t: -3, label: 'Roztočení turbočerpadel' },
   { t: -1.6, label: 'Zážeh předspalovačů' },
   { t: -0.7, label: 'Zážeh hlavní komory' },

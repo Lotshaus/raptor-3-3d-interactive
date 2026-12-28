@@ -12,14 +12,16 @@ interface Layout {
   part: PartId | null
   /** The test firing panel is open */
   firing: boolean
+  /** The flight list is open */
+  flights: boolean
   thermal: boolean
 }
 
 /** Screen area left free by the HUD, in CSS pixels */
-function freeArea(w: number, h: number, { part, firing, thermal }: Layout) {
+function freeArea(w: number, h: number, { part, firing, flights, thermal }: Layout) {
   const legend = thermal && !firing ? 56 : 0
-  if (w < 768) return { left: 0, right: 0, top: 150, bottom: part ? h * 0.55 : firing ? h * 0.5 : 260 + legend }
-  return { left: w < 1000 ? 200 : 240, right: part || firing ? Math.min(410, w * 0.4) : 0, top: 64, bottom: 170 + legend }
+  if (w < 768) return { left: 0, right: 0, top: 150, bottom: part || flights ? h * 0.55 : firing ? h * 0.5 : 260 + legend }
+  return { left: w < 1000 ? 200 : 240, right: part || firing || flights ? Math.min(410, w * 0.4) : 0, top: 64, bottom: 170 + legend }
 }
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
@@ -54,6 +56,7 @@ export function CameraRig() {
   const size = useThree((s) => s.size)
   const selected = useApp((s) => s.selected)
   const firing = useApp((s) => s.firingT !== null)
+  const flights = useApp((s) => s.flightsOpen)
   const thermal = useApp((s) => s.viewMode === 'thermal')
   const resetCount = useApp((s) => s.resetCount)
   const flight = useRef({ active: true, first: true, grabbed: false, x: 0, y: 0 })
@@ -61,7 +64,7 @@ export function CameraRig() {
   useEffect(() => {
     flight.current.active = true
     flight.current.grabbed = false
-  }, [selected, firing, resetCount])
+  }, [selected, firing, flights, resetCount])
 
   useEffect(() => {
     if (!flight.current.grabbed) flight.current.active = true
@@ -71,7 +74,7 @@ export function CameraRig() {
     const c = controls.current
     if (!c) return
     const f = flight.current
-    const g = goal({ part: selected, firing, thermal }, size.width, size.height, camera.fov)
+    const g = goal({ part: selected, firing, flights, thermal }, size.width, size.height, camera.fov)
     const jump = f.first || reducedMotion()
     const k = jump ? 1 : 1 - Math.exp(-3.6 * Math.min(delta, 0.05))
     f.first = false

@@ -114,16 +114,18 @@ const impeller = (y: number, R: number, h: number, count: number) => [
   bladeRow(
     count,
     (s) => R * (0.32 + 0.68 * s),
-    (s) => y + h * 0.75 * (1 - s) ** 2.2,
+    // Sunk into the hub, so the chamfer does not leave a gap at the root
+    (s) => y - 0.003 + h * 0.75 * (1 - s) ** 2.2,
     (s) => y + h * (1 - 0.62 * s ** 0.8),
     (s) => -1.15 * s ** 1.15,
-    0.0028,
+    (s, v) => R * (0.05 - 0.012 * s) * (1.12 - 0.24 * v),
+    R * 0.012,
   ),
 ]
 
 const inducer = (y0: number, y1: number, R: number, count: number) => [
   revolve(filleted([[R * 0.34, y0, 0], [R * 0.26, y1, 0.02], [0, y1 + R * 0.35, 0]], false), { segs: 40 }),
-  bladeRow(count, (s) => R * (0.25 + 0.75 * s), () => y0, (s) => y1 - 0.12 * (y1 - y0) * s, (s, v) => -2.3 * v - 0.35 * s, 0.002, 8, 20),
+  bladeRow(count, (s) => R * (0.2 + 0.8 * s), () => y0, (s) => y1 - 0.12 * (y1 - y0) * s, (s, v) => -2.3 * v - 0.35 * s, (s) => R * (0.052 - 0.016 * s), R * 0.012, 8, 24),
 ]
 
 const turbine = (y: number, rDisk: number, rTip: number, count: number) => [
@@ -131,7 +133,18 @@ const turbine = (y: number, rDisk: number, rTip: number, count: number) => [
     filleted([[0, y - 0.022, 0], [rDisk * 0.35, y - 0.022, 0.006], [rDisk * 0.6, y - 0.008, 0.01], [rDisk, y - 0.016, 0.003], [rDisk, y + 0.016, 0.003], [rDisk * 0.6, y + 0.008, 0.01], [rDisk * 0.35, y + 0.022, 0.006], [0, y + 0.022, 0]], false),
     { segs: 72 },
   ),
-  bladeRow(count, (s) => rDisk * 0.98 + (rTip - rDisk) * s, () => y - 0.015, () => y + 0.015, (s, v) => 0.16 * Math.sin(v * 2.4) * (1 - 0.25 * s), 0.0026, 4, 8),
+  // Turbine blades are aerofoils: rounded and thick near the leading edge, thinner towards the trailing one
+  bladeRow(
+    count,
+    (s) => rDisk * 0.95 + (rTip - rDisk * 0.95) * s,
+    () => y - 0.02,
+    () => y + 0.02,
+    (s, v) => 0.2 * Math.sin(v * 2.4) * (1 - 0.25 * s),
+    (s, v) => rDisk * (0.045 - 0.008 * s) * (0.4 + 0.6 * Math.sin(Math.PI * v ** 0.75)),
+    rDisk * 0.008,
+    4,
+    12,
+  ),
 ]
 
 const shaft = (y0: number, y1: number, r: number) =>
@@ -223,7 +236,7 @@ const builders: Record<PartId, () => Piece[]> = {
       finish: 'steel',
     },
     { geometry: finish(injectorPlate(0, 0.862, 0.165, 0.024, -1), inside), finish: 'copper', internal: true },
-    { geometry: finish(merge([...turbine(0.705, 0.1, 0.158, 44), shaft(0.655, 0.86, 0.03)]), inside), finish: 'rotor', spinX: 0, internal: true },
+    { geometry: finish(merge([...turbine(0.705, 0.1, 0.158, 34), shaft(0.655, 0.86, 0.03)]), inside), finish: 'rotor', spinX: 0, internal: true },
   ],
 
   fuelPump: () => [
@@ -268,7 +281,7 @@ const builders: Record<PartId, () => Piece[]> = {
     },
     { geometry: finish(injectorPlate(S, 0.02, 0.085, 0.019, 1), inside), finish: 'copper', internal: true },
     {
-      geometry: finish(merge([...turbine(0.5, 0.068, 0.108, 38), shaft(0.44, 0.68, 0.02)]), insideSide),
+      geometry: finish(merge([...turbine(0.5, 0.068, 0.108, 30), shaft(0.44, 0.68, 0.02)]), insideSide),
       finish: 'rotor',
       spinX: S,
       internal: true,

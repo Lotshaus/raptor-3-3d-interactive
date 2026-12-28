@@ -13,12 +13,15 @@ interface AppState {
   turbo: number | null
   /** Seconds relative to T-0 while a test firing runs, otherwise null */
   firingT: number | null
+  /** The flight list is open in the side panel */
+  flightsOpen: boolean
   /** Increments on every reset so the camera flies home even when nothing is selected */
   resetCount: number
   select: (id: PartId) => void
   hover: (id: PartId | null) => void
   setViewMode: (mode: ViewMode) => void
   setThrottle: (value: number) => void
+  setFlightsOpen: (open: boolean) => void
   reset: () => void
 }
 
@@ -30,11 +33,14 @@ export const useApp = create<AppState>((set) => ({
   burn: 1,
   turbo: null,
   firingT: null,
+  flightsOpen: false,
   resetCount: 0,
-  select: (selected) => set({ selected, hovered: null }),
+  // The firing panel has no way back from a selected part, so the selection is locked while it is open
+  select: (selected) => set((s) => (s.firingT === null ? { selected, hovered: null } : s)),
   hover: (hovered) => set({ hovered }),
   setViewMode: (viewMode) => set({ viewMode }),
   setThrottle: (value) =>
     set((s) => (s.firingT === null ? { throttle: Math.min(1, Math.max(0.2, value)) } : s)),
+  setFlightsOpen: (flightsOpen) => set({ flightsOpen }),
   reset: () => set((s) => ({ selected: null, hovered: null, resetCount: s.resetCount + 1 })),
 }))

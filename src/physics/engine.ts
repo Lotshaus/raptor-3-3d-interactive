@@ -91,7 +91,7 @@ export function computeEngine(requestedThrottle: number): EngineState {
     flowSpeed: throttle,
     machSpacingM: machSpacing(chamberBar),
     // Plume length and brightness are visual choices, not calculations.
-    plumeLengthM: 3 + 6 * throttle,
-    plumeIntensity: 0.25 + 0.75 * throttle,
+    plumeLengthM: 2 + 7 * throttle,
+    plumeIntensity: 0.1 + 0.9 * throttle,
   }
 }

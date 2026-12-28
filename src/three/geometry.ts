@@ -318,8 +318,9 @@ export function turned(poly: [number, number, number][], at: [number, number, nu
 }
 
 /**
- * Row of twisted blades about the local y axis. `lean(s)` is the wrap angle and `lo/hi(s)` the
- * heights at radius r0..r1, s = 0..1.
+ * Row of twisted solid blades about the local y axis. `lean(s, v)` is the wrap angle and `lo/hi(s)`
+ * the heights at radius r(s), s and v = 0..1. `thick(s, v)` is half the thickness, measured along the
+ * true surface normal. Faces, chamfers and edges keep separate vertices, so the edges stay crisp.
  */
 export function bladeRow(
   count: number,
@@ -327,46 +328,76 @@ export function bladeRow(
   lo: (s: number) => number,
   hi: (s: number) => number,
   lean: (s: number, v: number) => number,
-  thick: number,
+  thick: (s: number, v: number) => number,
+  bevel: number,
   ns = 14,
   nv = 6,
 ) {
-  const blades: BufferGeometry[] = []
-  for (let b = 0; b < count; b++) {
-    const base = (b * TAU) / count
+  const camber = (s: number, v: number) => {
+    const a = lean(s, v)
+    return new Vector3(r(s) * Math.sin(a), lo(s) + (hi(s) - lo(s)) * v, r(s) * Math.cos(a))
+  }
+  const E = 1e-3
+  const inside = (x: number) => Math.min(1 - E, Math.max(E, x))
+  const ds = (s: number, v: number) => camber(inside(s) + E, v).sub(camber(inside(s) - E, v))
+  const dv = (s: number, v: number) => camber(s, inside(v) + E).sub(camber(s, inside(v) - E))
+  /** Point `h` away from the camber surface */
+  const at = (s: number, v: number, h: number) => camber(s, v).addScaledVector(ds(s, v).cross(dv(s, v)).normalize(), h)
+
+  // Chamfer width converted to blade parameters
+  const es = Math.min(0.2, (bevel * 2 * E) / ds(0.5, 0.5).length())
+  const ev = Math.min(0.2, (bevel * 2 * E) / dv(0.5, 0.5).length())
+  const S = (k: number, inset: number) => inset * es + (1 - 2 * inset * es) * k
+  const V = (k: number, inset: number) => inset * ev + (1 - 2 * inset * ev) * k
+  const core = camber(0.5, 0.5)
+
+  const sheets: BufferGeometry[] = []
+  /** Grid of points, wound so that it faces the direction `out` at its middle */
+  const sheet = (nu: number, nw: number, point: (i: number, j: number) => Vector3, out: Vector3) => {
     const pos: number[] = []
     const index: number[] = []
-    for (const side of [1, -1])
-      for (let i = 0; i <= ns; i++)
-        for (let j = 0; j <= nv; j++) {
-          const s = i / ns
-          const v = j / nv
-          const R = r(s)
-          const a = base + lean(s, v) + (side * thick * Math.sin(Math.PI * (0.12 + 0.76 * s))) / Math.max(R, 0.02)
-          pos.push(R * Math.sin(a), lo(s) + (hi(s) - lo(s)) * v, R * Math.cos(a))
-        }
-    const m = nv + 1
-    const half = (ns + 1) * m
-    for (let i = 0; i < ns; i++)
-      for (let j = 0; j < nv; j++) {
+    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nw; j++) pos.push(...point(i, j).toArray())
+    const m = nw + 1
+    const i0 = nu >> 1
+    const j0 = nw >> 1
+    const o = point(i0, j0)
+    const flip = point(i0 + 1, j0).sub(o).cross(point(i0, j0 + 1).sub(o)).dot(out) < 0
+    for (let i = 0; i < nu; i++)
+      for (let j = 0; j < nw; j++) {
         const a = i * m + j
-        index.push(a, a + m, a + 1, a + m, a + m + 1, a + 1)
-        index.push(half + a, half + a + 1, half + a + m, half + a + m, half + a + 1, half + a + m + 1)
+        const [b, c] = flip ? [a + 1, a + m] : [a + m, a + 1]
+        index.push(a, b, c, b, a + m + 1, c)
       }
-    const rim = (a: number, c: number) => index.push(a, c, a + half, c, c + half, a + half, a, a + half, c, c, a + half, c + half)
-    for (let j = 0; j < nv; j++) {
-      rim(j, j + 1)
-      rim(ns * m + j, ns * m + j + 1)
-    }
-    for (let i = 0; i < ns; i++) {
-      rim(i * m, (i + 1) * m)
-      rim(i * m + nv, (i + 1) * m + nv)
-    }
     const g = new BufferGeometry()
     g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3))
     g.setIndex(index)
     g.computeVertexNormals()
-    blades.push(g)
+    sheets.push(g)
   }
-  return merge(blades)
+
+  for (const side of [1, -1]) {
+    const face = (i: number, j: number) => {
+      const s = S(i / ns, 1)
+      const v = V(j / nv, 1)
+      return at(s, v, side * thick(s, v))
+    }
+    sheet(ns, nv, face, at(0.5, 0.5, side).sub(core))
+  }
+  for (const alongS of [true, false])
+    for (const end of [0, 1]) {
+      const n = alongS ? ns : nv
+      const edge = (i: number, inset: number, side: number) => {
+        const s = S(alongS ? i / n : end, inset)
+        const v = V(alongS ? end : i / n, inset)
+        const t = thick(s, v)
+        return at(s, v, side * (inset ? t : Math.max(t - bevel, t * 0.4)))
+      }
+      const out = (alongS ? dv(0.5, end) : ds(end, 0.5)).normalize().multiplyScalar(end ? 1 : -1)
+      const normal = (alongS ? at(0.5, end, 1).sub(camber(0.5, end)) : at(end, 0.5, 1).sub(camber(end, 0.5)))
+      sheet(n, 1, (i, j) => edge(i, 0, j ? 1 : -1), out)
+      for (const side of [1, -1]) sheet(n, 1, (i, j) => edge(i, j, side), out.clone().addScaledVector(normal, side))
+    }
+
+  const blade = merge(sheets)
+  return merge(Array.from({ length: count }, (_, b) => blade.clone().rotateY((b * TAU) / count)))
 }

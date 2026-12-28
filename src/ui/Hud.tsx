@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import type { CSSProperties } from 'react'
 import { TestFire } from '../firing/TestFire'
 import { computeEngine } from '../physics/engine'
@@ -25,14 +25,15 @@ export function Hud() {
   const firing = useApp((s) => s.firingT !== null)
   const reset = useApp((s) => s.reset)
   const engine = computeEngine(throttle)
-  const [flightsOpen, setFlightsOpen] = useState(false)
+  const flightsOpen = useApp((s) => s.flightsOpen)
+  const setFlightsOpen = useApp((s) => s.setFlightsOpen)
   // One panel slot: a test firing wins, then a selected part, then the flight list.
   const part = firing ? null : selected
   const showFlights = flightsOpen && !selected && !firing
 
   useEffect(() => {
     if (selected || firing) setFlightsOpen(false)
-  }, [selected, firing])
+  }, [selected, firing, setFlightsOpen])
 
   // Starting and ending the firing swaps the focused button for another one; do not lose the keyboard user.
   const wasFiring = useRef(false)
@@ -50,7 +51,7 @@ export function Hud() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [reset])
+  }, [reset, setFlightsOpen])
 
   return (
     <div className="hud" data-panel={firing ? 'firing' : part || showFlights ? 'open' : 'closed'}>
@@ -275,7 +276,7 @@ function Telemetry({ engine, firing }: { engine: EngineState; firing: boolean })
       <Gauge label="Tlak v komoře" value={engine.chamberBar * burn} max={FULL.chamberBar} unit="bar" />
       <div className="throttle">
         <label htmlFor="throttle">Tah</label>
-        <output htmlFor="throttle">{percent} %</output>
+        <output htmlFor="throttle">{burn > 0 ? percent : 0} %</output>
         <input
           id="throttle"
           type="range"

@@ -16,7 +16,7 @@ export const FLIGHTS: { name: string; date: string; text: string }[] = [
   {
     name: 'Flight 15',
     date: '13. 11. 2026',
-    text: 'Loď zachytila věž na kosmodromu po zhruba 22 hodinách na oběžné dráze. První stupeň byl ztracen, k jeho zachycení nedošlo.',
+    text: 'Věž na kosmodromu zachytila loď po zhruba 22 hodinách na oběžné dráze. První stupeň byl ztracen, k jeho zachycení nedošlo.',
   },
   { name: 'Flight 16', date: '21. 12. 2026', text: 'Poprvé byly během jedné mise zachyceny oba stupně.' },
 ]
