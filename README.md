@@ -136,7 +136,9 @@ Musk by chtěl v první polovině roku 2027 létat zhruba jednou týdně a ke ko
 Snímek logů: T+48:36 (00:49 SEČ).
 <!-- /tm -->
 
-Kolik času, tokenů a peněz stojí postavit raketový motor v prohlížeči? Všechno se měřilo od první vteřiny.[^mereni]
+Kolik času, tokenů a peněz stojí postavit raketový motor v prohlížeči? Všechno se měřilo od první vteřiny.
+
+<sub>Časy a tokeny jsou přímo z logů Claude Code, ceny podle veřejného ceníku Anthropic. Projekt vznikl v předplatném Pro, takže jde o přepočet, ne o účet. Procenta z 5hodinového limitu jsou přibližná a poslední odeslání na GitHub už v číslech není. Pracoval na tom Claude Opus 5.6 se středním úsilím (medium effort), zdroje četl levnější Claude Haiku 5.5.</sub>
 
 ### Tabulka 1: Časová osa a výkon agentů
 
@@ -411,8 +413,6 @@ gantt
 ## Licence
 
 Kód je pod licencí MIT. Název a logo SpaceX patří společnosti SpaceX a licence se na ně nevztahuje.
-
-[^mereni]: Časy a tokeny jsou přímo z logů Claude Code, ceny podle veřejného ceníku Anthropic. Projekt vznikl v předplatném Pro, takže jde o přepočet, ne o účet. Procenta z 5hodinového limitu jsou přibližná a poslední odeslání na GitHub už v číslech není. Pracoval na tom Claude Opus 5.6 se středním úsilím (medium effort), zdroje četl levnější Claude Haiku 5.5.
 
 ## Upozornění
 
