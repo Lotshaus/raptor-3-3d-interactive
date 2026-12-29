@@ -37,7 +37,10 @@ Celý motor kreslí kód v Three.js, žádné stažené modely ani textury.
 | **Tři režimy zobrazení** | Kov, rentgen s proudícím metanem a kyslíkem a teplotní mapa. Od kapalného kyslíku při −180 °C je to k plameni s 3 300 °C jen pár desítek centimetrů. |
 | **Posuvník tahu 20–100 %** | Uber nebo přidej a sleduj, co to udělá s tlakem, průtokem, plamenem a Machovými diamanty. |
 | **Testovací zážeh** | Odpočet od T−10, roztočení turbočerpadel, zážeh. Grafy běží živě a zvuk stojí za sluchátka. |
+| **Pohled z rampy (1:1)** | Postav se vedle motoru. Kamera klesne do výšky očí, 1,65 m nad beton, a figura vysoká 1,75 m ukáže, jak velký Raptor doopravdy je. |
 | **Raptor 3 na Starshipu** | Jak si motor vedl při letech v roce 2026. |
+
+<img src="docs/ramp.png" alt="Pohled z rampy: figura vysoká 1,75 m vedle motoru vysokého 3,10 m" width="100%">
 
 ## Ovládání
 
@@ -133,7 +136,7 @@ Musk by chtěl v první polovině roku 2027 létat zhruba jednou týdně a ke ko
 ## Telemetrie vývoje
 
 <!-- tm:snapshot -->
-Snímek logů: T+48:36 (00:49 SEČ).
+Snímek logů: T+65:18 (01:06 SEČ).
 <!-- /tm -->
 
 Kolik času, tokenů a peněz stojí postavit raketový motor v prohlížeči? Všechno se měřilo od první vteřiny.
@@ -152,8 +155,9 @@ Kolik času, tokenů a peněz stojí postavit raketový motor v prohlížeči? V
 | Agent 4 – QA | Test celé aplikace v prohlížeči bez okna | 536 | 8,9 | Hotovo |
 | Rešerše | Čtení zdrojů o Raptoru 3 a letech Starshipu | 102 | 1,7 | Hotovo |
 | Návrh vylepšení a zážeh | Výběr nápadů, testovací zážeh a zvuk motoru | 62 | 1,0 | Hotovo |
-| Telemetrie a README | Měření, grafy, tabulky a texty README | 413 | 6,9 | Hotovo |
-| **CELKEM** | Od startu do snímku | **2 916** | **48,6** | **Hotovo** |
+| Pohled z rampy | Rampa, figura 1,75 m, výškové kóty a kamera v úrovni očí | 400 | 6,7 | Hotovo |
+| Telemetrie a README | Měření, grafy, tabulky a texty README | 656 | 10,9 | Hotovo |
+| **CELKEM** | Od startu do snímku | **3 918** | **65,3** | **Hotovo** |
 <!-- /tm -->
 
 ### Tabulka 2: Spotřeba tokenů a API cena
@@ -161,34 +165,35 @@ Kolik času, tokenů a peněz stojí postavit raketový motor v prohlížeči? V
 <!-- tm:price -->
 | Model | Typ tokenů | Počet tokenů | Cena za 1M tokenů | Cena |
 | :--- | :--- | ---: | ---: | ---: |
-| claude-opus-5-6 | Vstup | 515 098 | $4 | $2.0604 |
-| claude-opus-5-6 | Výstup | 317 082 | $20 | $6.3416 |
+| claude-opus-5-6 | Vstup | 515 130 | $4 | $2.0605 |
+| claude-opus-5-6 | Výstup | 354 092 | $20 | $7.0818 |
 | claude-opus-5-6 | Zápis do cache (5 min) | 684 028 | $5 | $3.4201 |
-| claude-opus-5-6 | Zápis do cache (1 h) | 378 142 | $8 | $3.0251 |
-| claude-opus-5-6 | Čtení z cache | 24 071 861 | $0.2 | $4.8144 |
+| claude-opus-5-6 | Zápis do cache (1 h) | 467 804 | $8 | $3.7424 |
+| claude-opus-5-6 | Čtení z cache | 28 579 142 | $0.2 | $5.7158 |
 | claude-haiku-5-5 | Vstup | 8 | $0.1 | $0.0000 |
 | claude-haiku-5-5 | Výstup | 14 156 | $0.5 | $0.0071 |
 | claude-haiku-5-5 | Zápis do cache (5 min) | 116 897 | $0.125 | $0.0146 |
 | claude-haiku-5-5 | Čtení z cache | 16 397 | $0.01 | $0.0002 |
-| **CELKEM** | | **26 113 669** | | **$19.6835** |
+| **CELKEM** | | **30 747 654** | | **$22.0426** |
 <!-- /tm -->
 
 ### Rozpad po agentech
 
-Agenti pracovali naráz, takže se jejich časy do celku nesčítají. Celkový řádek ukazuje, kolik uběhlo na hodinách.
+Agenti pracovali naráz, takže se jejich časy do celku nesčítají. Celkový řádek ukazuje, kolik uběhlo na hodinách, včetně tříminutové pauzy před zadáním pohledu z rampy.
 
 <!-- tm:agents -->
 | Agent / fáze | Doba (s) | Doba (min) | Vstup | Výstup | Zápis do cache | Čtení z cache | Součet | API cena | Podíl na 5h limitu (2×) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Orchestrátor | 1 144 | 19,1 | 203 229 | 45 843 | 273 882 | 7 209 770 | 7 732 724 | $5.36 | ~7,5 % |
+| Orchestrátor | 1 144 | 19,1 | 203 229 | 45 843 | 273 882 | 7 209 770 | 7 732 724 | $5.36 | ~7,4 % |
 | Agent 1 – Architektura a GitHub | 211 | 3,5 | 106 896 | 8 793 | 102 497 | 469 810 | 687 996 | $1.21 | ~1,7 % |
-| Agent 2 – 3D a materiály | 1 782 | 29,7 | 103 270 | 128 913 | 237 456 | 5 276 513 | 5 746 152 | $5.23 | ~7,4 % |
+| Agent 2 – 3D a materiály | 1 782 | 29,7 | 103 270 | 128 913 | 237 456 | 5 276 513 | 5 746 152 | $5.23 | ~7,3 % |
 | Agent 3 – HUD a fyzika | 1 536 | 25,6 | 101 631 | 64 535 | 178 682 | 3 139 337 | 3 484 185 | $3.22 | ~4,5 % |
 | Agent 4 – QA | 536 | 8,9 | 24 | 17 697 | 165 393 | 1 274 541 | 1 457 655 | $1.44 | ~2,0 % |
 | Rešerše | 102 | 1,7 | 8 | 14 156 | 116 897 | 16 397 | 147 458 | $0.02 | ~0,0 % |
 | Návrh vylepšení a zážeh | 62 | 1,0 | 2 | 8 353 | 1 168 | 248 663 | 258 186 | $0.23 | ~0,3 % |
-| Telemetrie a README | 413 | 6,9 | 46 | 42 948 | 103 092 | 6 453 227 | 6 599 313 | $2.97 | ~4,2 % |
-| **CELKEM** | **2 916** | **48,6** | **515 106** | **331 238** | **1 179 067** | **24 088 258** | **26 113 669** | **$19.68** | **~27,7 %** |
+| Pohled z rampy | 400 | 6,7 | 18 | 26 565 | 57 576 | 2 663 673 | 2 747 832 | $1.52 | ~2,1 % |
+| Telemetrie a README | 656 | 10,9 | 60 | 53 393 | 135 178 | 8 296 835 | 8 485 466 | $3.81 | ~5,3 % |
+| **CELKEM** | **3 918** | **65,3** | **515 138** | **368 248** | **1 268 729** | **28 595 539** | **30 747 654** | **$22.04** | **~30,6 %** |
 <!-- /tm -->
 
 ### Kontextové okno
@@ -205,8 +210,9 @@ Do kontextového okna se vejde 400 000 tokenů. V řádku CELKEM je nejvyšší 
 | Agent 4 – QA | 10 | 197k | 49,2 % | 144k | 0 |
 | Rešerše | 4 | 69,1k | 17,3 % | 33,3k | 0 |
 | Návrh vylepšení a zážeh | 1 | 250k | 62,5 % | 250k | 0 |
-| Telemetrie a README | 22 | 363k | 90,8 % | 298k | 0 |
-| **CELKEM** | **120** | **365k** | **91,1 %** | **206k** | **1** |
+| Pohled z rampy | 9 | 327k | 81,7 % | 302k | 0 |
+| Telemetrie a README | 29 | 363k | 90,8 % | 291k | 0 |
+| **CELKEM** | **136** | **365k** | **91,1 %** | **216k** | **1** |
 <!-- /tm -->
 
 ### 5hodinový limit (2× bonus do 4. 1. 2027)
@@ -214,10 +220,10 @@ Do kontextového okna se vejde 400 000 tokenů. V řádku CELKEM je nejvyšší 
 <!-- tm:limit -->
 | Ukazatel | 2× limit (do 4. 1. 2027) | Standardní 1× limit |
 | :--- | ---: | ---: |
-| Spotřeba tohoto běhu | ~27,7 % | ~55,3 % |
-| Celkové čerpání okna při měření (včetně jiné práce) | 31 % | 62 % |
-| Zbývající kapacita okna | 69 % | 38 % |
-| Čas do resetu | 2 h 30 min (reset 03:20) | stejný |
+| Spotřeba tohoto běhu | ~30,6 % | ~61,2 % |
+| Celkové čerpání okna při měření (včetně jiné práce) | 34 % | 68 % |
+| Zbývající kapacita okna | 66 % | 32 % |
+| Čas do resetu | 2 h 14 min (reset 03:20) | stejný |
 <!-- /tm -->
 
 ### Předpoklad a skutečnost: čas
@@ -229,9 +235,9 @@ Do kontextového okna se vejde 400 000 tokenů. V řádku CELKEM je nejvyšší 
 | Agent 2 (3D geometrie a materiály) | 2 – 4 min (180 s) | 1 782 s (29,7 min) | +1 602 s |
 | Agent 3 (HUD a fyzika) | 2 – 3 min (150 s) | 1 536 s (25,6 min) | +1 386 s |
 | Agent 4 (QA a test v prohlížeči) | 1,5 – 2,5 min (120 s) | 536 s (8,9 min) | +416 s |
-| Doplňující telemetrie, grafy a snímek | 1,5 – 2,5 min (120 s) | 413 s (6,9 min) | +293 s |
-| Rešerše a testovací zážeh (přidáno během práce) | bez odhadu | 164 s (2,7 min) | – |
-| **CELKEM (od startu do snímku)** | **8 – 14 min (660 s)** | **2 916 s (48,6 min)** | **+2 256 s** |
+| Doplňující telemetrie, grafy a snímek | 1,5 – 2,5 min (120 s) | 656 s (10,9 min) | +536 s |
+| Rešerše, testovací zážeh a pohled z rampy (přidáno během práce) | bez odhadu | 564 s (9,4 min) | – |
+| **CELKEM (od startu do snímku)** | **8 – 14 min (660 s)** | **3 918 s (65,3 min)** | **+3 258 s** |
 <!-- /tm -->
 
 ### Předpoklad a skutečnost: tokeny a cena
@@ -243,9 +249,9 @@ Do kontextového okna se vejde 400 000 tokenů. V řádku CELKEM je nejvyšší 
 | Agent 2 (3D geometrie a materiály) | ~260k (25k / 18k / 217k) | 5 746k (103k / 129k / 5 514k) | ~$1.05 | $5.23 | +$4.18 |
 | Agent 3 (HUD a fyzika) | ~240k (22k / 16k / 202k) | 3 484k (102k / 64,5k / 3 318k) | ~$0.95 | $3.22 | +$2.27 |
 | Agent 4 (QA a test v prohlížeči) | ~150k (18k / 7k / 125k) | 1 458k (0,0k / 17,7k / 1 440k) | ~$0.45 | $1.44 | +$0.99 |
-| Doplňující telemetrie, grafy a snímek | ~130k (15k / 9k / 106k) | 6 599k (0,0k / 42,9k / 6 556k) | ~$0.50 | $2.97 | +$2.47 |
-| Rešerše a testovací zážeh (přidáno během práce) | bez odhadu | 406k (0,0k / 22,5k / 383k) | – | $0.25 | – |
-| **CELKEM** | **~900k** | **26 114k (515k / 331k / 25 267k)** | **~$3.40 ($2.50 – $4.80)** | **$19.68** | **+$16.28** |
+| Doplňující telemetrie, grafy a snímek | ~130k (15k / 9k / 106k) | 8 485k (0,1k / 53,4k / 8 432k) | ~$0.50 | $3.81 | +$3.31 |
+| Rešerše, testovací zážeh a pohled z rampy (přidáno během práce) | bez odhadu | 3 153k (0,0k / 49,1k / 3 104k) | – | $1.77 | – |
+| **CELKEM** | **~900k** | **30 748k (515k / 368k / 29 864k)** | **~$3.40 ($2.50 – $4.80)** | **$22.04** | **+$18.64** |
 <!-- /tm -->
 
 ![Čas: předpoklad a skutečnost](docs/chart-time.svg)
@@ -263,7 +269,7 @@ xychart-beta
     title "Čas: sloupec = skutečnost, čára = předpoklad"
     x-axis ["Orch. + Agent 1", "Agent 2", "Agent 3", "Agent 4", "Telemetrie"]
     y-axis "sekundy"
-    bar [1355, 1782, 1536, 536, 413]
+    bar [1355, 1782, 1536, 536, 656]
     line [90, 180, 150, 120, 120]
 ```
 <!-- /tm -->
@@ -274,7 +280,7 @@ xychart-beta
     title "API cena: sloupec = skutečnost, čára = předpoklad"
     x-axis ["Orch. + Agent 1", "Agent 2", "Agent 3", "Agent 4", "Telemetrie"]
     y-axis "USD"
-    bar [6.57, 5.23, 3.22, 1.44, 2.97]
+    bar [6.57, 5.23, 3.22, 1.44, 3.81]
     line [0.45, 1.05, 0.95, 0.45, 0.5]
 ```
 <!-- /tm -->
@@ -290,7 +296,8 @@ pie showData
     "Agent 4" : 1.44
     "Rešerše" : 0.02
     "Návrh" : 0.23
-    "Telemetrie" : 2.97
+    "Pohled z rampy" : 1.52
+    "Telemetrie" : 3.81
 ```
 <!-- /tm -->
 
@@ -298,9 +305,9 @@ pie showData
 ```mermaid
 xychart-beta
     title "Kontext orchestrátora po minutách (tis. tokenů, limit 400)"
-    x-axis "minuta" 0 --> 48
+    x-axis "minuta" 0 --> 65
     y-axis "tis. tokenů" 0 --> 400
-    line [202, 202, 207, 223, 223, 226, 226, 228, 228, 229, 229, 231, 249, 250, 266, 283, 291, 299, 314, 315, 315, 315, 315, 315, 319, 328, 328, 328, 331, 333, 333, 333, 344, 355, 363, 363, 363, 363, 363, 363, 171, 178, 193, 202, 212, 221, 221, 226, 237]
+    line [202, 202, 207, 223, 223, 226, 226, 228, 228, 229, 229, 231, 249, 250, 266, 283, 291, 299, 314, 315, 315, 315, 315, 315, 319, 328, 328, 328, 331, 333, 333, 333, 344, 355, 363, 363, 363, 363, 363, 363, 171, 178, 193, 202, 212, 221, 221, 226, 249, 253, 260, 263, 266, 266, 266, 270, 291, 304, 304, 309, 312, 320, 320, 320, 330, 330]
 ```
 <!-- /tm -->
 
@@ -333,11 +340,15 @@ gantt
     Rešerše 1 :00:11:12, 00:12:54
     section Návrh
     Návrh 1 :00:13:10, 00:14:12
+    section Pohled z rampy
+    Pohled z rampy 1 :00:55:22, 01:01:59
+    Pohled z rampy 2 :01:04:20, 01:04:25
     section Telemetrie
     Telemetrie 1 :00:14:14, 00:19:04
     Telemetrie 2 :00:24:06, 00:25:08
     Telemetrie 3 :00:33:51, 00:34:28
-    Telemetrie 4 :00:48:11, 00:48:34
+    Telemetrie 4 :00:48:11, 00:52:09
+    Telemetrie 5 :01:04:28, 01:04:56
 ```
 <!-- /tm -->
 
@@ -395,7 +406,24 @@ gantt
 | T+45:00 | 00:46 | Orchestrátor | Čisté sestavení, testy a druhý push | 25 188k | $19.31 | 221k / 55 % |
 | T+46:00 | 00:47 | – | Nasazení na GitHub Pages | 25 188k | $19.31 | 221k / 55 % |
 | T+47:00 | 00:48 | Orchestrátor | Test všech funkcí na živém webu | 25 414k | $19.41 | 226k / 56 % |
-| T+48:00 | 00:49 | Telemetrie a README | Konec měření, odeslání README | 26 114k | $19.68 | 237k / 59 % |
+| T+48:00 | 00:49 | Telemetrie a README | Živý web prošel, odečet limitu a tabulky | 26 364k | $19.86 | 249k / 62 % |
+| T+49:00 | 00:50 | Telemetrie a README | První úplné README, kontrola součtů | 26 618k | $19.96 | 253k / 63 % |
+| T+50:00 | 00:51 | Telemetrie a README | Kontrola vykreslení na GitHubu, třetí nasazení | 27 134k | $20.14 | 260k / 65 % |
+| T+51:00 | 00:52 | Telemetrie a README | Druhý test všech funkcí na živém webu | 27 398k | $20.23 | 263k / 66 % |
+| T+52:00 | 00:53 | Telemetrie a README | Hotová první verze | 27 667k | $20.37 | 266k / 67 % |
+| T+53:00 | 00:54 | – | Pauza před dalším zadáním | 27 667k | $20.37 | 266k / 67 % |
+| T+54:00 | 00:55 | – | Pauza před dalším zadáním | 27 667k | $20.37 | 266k / 67 % |
+| T+55:00 | 00:56 | Pohled z rampy | Zadání pohledu z rampy, příprava scény a kamery | 27 939k | $20.46 | 270k / 68 % |
+| T+56:00 | 00:57 | Pohled z rampy | Změření motoru, návrh figury a rampy | 28 525k | $21.04 | 291k / 73 % |
+| T+57:00 | 00:58 | Pohled z rampy | Rampa, figura, stupnice a kóty | 28 831k | $21.24 | 304k / 76 % |
+| T+58:00 | 00:59 | Pohled z rampy | První snímky pohledu z rampy | 28 831k | $21.24 | 304k / 76 % |
+| T+59:00 | 01:00 | Pohled z rampy | Druhé kolo snímků na čerstvém serveru | 29 450k | $21.43 | 309k / 77 % |
+| T+60:00 | 01:01 | Pohled z rampy | Zjemnění figury a rámování kamery | 29 765k | $21.58 | 312k / 78 % |
+| T+61:00 | 01:02 | Pohled z rampy | Úpravy pro telefon a tablet | 30 088k | $21.76 | 320k / 80 % |
+| T+62:00 | 01:03 | – | Test rampy, otáčení a návratu | 30 088k | $21.76 | 320k / 80 % |
+| T+63:00 | 01:04 | – | Čisté sestavení a test všech funkcí | 30 088k | $21.76 | 320k / 80 % |
+| T+64:00 | 01:05 | Pohled z rampy, Telemetrie a README | Nasazení pohledu z rampy | 30 748k | $22.04 | 330k / 82 % |
+| T+65:00 | 01:06 | – | Konec měření, odeslání README | 30 748k | $22.04 | 330k / 82 % |
 <!-- /tm -->
 
 </details>
@@ -408,7 +436,7 @@ gantt
 | Zvuk motoru | Hukot, který reaguje na tah a vzniká přímo v prohlížeči | 2–4 min, ~$0.50 | **Hotovo** |
 | Raptor 2 vedle Raptoru 3 | Na první pohled ukáže, kolik trubek zmizelo | 15–25 min, ~$3–4 | Plánováno |
 | Posuvný řez turbočerpadly | Pohled na rotory a hřídele za chodu | 6–10 min, ~$1.30 | Plánováno |
-| Pohled z rampy | Motor v měřítku člověka | 10–15 min, ~$2.50 | Plánováno |
+| Pohled z rampy | Motor v měřítku člověka | 10–15 min, ~$2.50 | **Hotovo** |
 
 ## Licence
 
