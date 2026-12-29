@@ -46,8 +46,8 @@ export function Hud() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
-      setFlightsOpen(false)
       reset()
+      setFlightsOpen(false)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -86,6 +86,8 @@ interface HeaderProps {
 function Header({ flightsOpen, firing, onToggleFlights }: HeaderProps) {
   const viewMode = useApp((s) => s.viewMode)
   const setViewMode = useApp((s) => s.setViewMode)
+  const pad = useApp((s) => s.pad)
+  const setPad = useApp((s) => s.setPad)
   return (
     <header className="topbar">
       <SpaceXLogo />
@@ -119,6 +121,10 @@ function Header({ flightsOpen, firing, onToggleFlights }: HeaderProps) {
           </label>
         ))}
       </fieldset>
+      <button type="button" className="pad-button" aria-label="Pohled z rampy (1:1)" aria-pressed={pad} onClick={() => setPad(!pad)}>
+        <span className="wide">Pohled z rampy</span>
+        <span className="narrow">Z rampy</span> (1:1)
+      </button>
     </header>
   )
 }

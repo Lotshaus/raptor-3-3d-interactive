@@ -13,6 +13,8 @@ interface AppState {
   turbo: number | null
   /** Seconds relative to T-0 while a test firing runs, otherwise null */
   firingT: number | null
+  /** Launch pad view: floor, human figure and a camera at eye level. Hidden while a part is selected. */
+  pad: boolean
   /** The flight list is open in the side panel */
   flightsOpen: boolean
   /** Increments on every reset so the camera flies home even when nothing is selected */
@@ -21,6 +23,7 @@ interface AppState {
   hover: (id: PartId | null) => void
   setViewMode: (mode: ViewMode) => void
   setThrottle: (value: number) => void
+  setPad: (pad: boolean) => void
   setFlightsOpen: (open: boolean) => void
   reset: () => void
 }
@@ -33,6 +36,7 @@ export const useApp = create<AppState>((set) => ({
   burn: 1,
   turbo: null,
   firingT: null,
+  pad: false,
   flightsOpen: false,
   resetCount: 0,
   // The firing panel has no way back from a selected part, so the selection is locked while it is open
@@ -41,6 +45,9 @@ export const useApp = create<AppState>((set) => ({
   setViewMode: (viewMode) => set({ viewMode }),
   setThrottle: (value) =>
     set((s) => (s.firingT === null ? { throttle: Math.min(1, Math.max(0.2, value)) } : s)),
+  setPad: (pad) => set({ pad, selected: null, hovered: null }),
   setFlightsOpen: (flightsOpen) => set({ flightsOpen }),
-  reset: () => set((s) => ({ selected: null, hovered: null, resetCount: s.resetCount + 1 })),
+  // One step back at a time: a selected part or the flight list first, then the pad view
+  reset: () =>
+    set((s) => ({ selected: null, hovered: null, pad: s.pad && (s.selected !== null || s.flightsOpen), resetCount: s.resetCount + 1 })),
 }))

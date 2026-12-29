@@ -8,6 +8,7 @@ import type { PartId } from '../types'
 import { CameraRig } from './CameraRig'
 import { Flows } from './Flows'
 import { outlineMaterial } from './materials'
+import { Pad } from './Pad'
 import { Part } from './Part'
 import { Plume } from './Plume'
 
@@ -79,6 +80,7 @@ export function Scene() {
       <Engine />
       <Flows />
       <Plume />
+      <Pad />
       <CameraRig />
       <OutlineSize />
       <Effects />

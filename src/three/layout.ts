@@ -6,6 +6,11 @@ import type { PartId } from '../types'
  * camera all read from here, so particles stay inside the ducts when a dimension changes.
  */
 export const EXIT_Y = -1.55
+/** Top edge of the inlet flange */
+const TOP_Y = 1.517
+/** Overall height of the engine above the launch pad; the nozzle lip hangs 3 cm above the slab */
+export const ENGINE_HEIGHT = 3.1
+export const FLOOR_Y = TOP_Y - ENGINE_HEIGHT
 export const EXIT_R = 0.65
 export const THROAT_Y = 0.05
 export const THROAT_R = 0.118
